@@ -1,84 +1,239 @@
 
-const botoesFiltro = document.querySelectorAll(".filtro");
+let exercicios = [
+    {
+        nome: "Supino reto",
+        grupo: "Peito",
+        series: 3,
+        repeticoes: 12
+    },
+    {
+        nome: "Puxada frontal",
+        grupo: "Costas",
+        series: 3,
+        repeticoes: 10
+    },
+    {
+        nome: "Agachamento",
+        grupo: "Pernas",
+        series: 4,
+        repeticoes: 12
+    },
+    {
+        nome: "Rosca direta",
+        grupo: "Bíceps",
+        series: 3,
+        repeticoes: 10
+    },
+    {
+        nome: "Tríceps pulley",
+        grupo: "Tríceps",
+        series: 3,
+        repeticoes: 12
+    },
+    {
+        nome: "Abdominal",
+        grupo: "Abdômen",
+        series: 3,
+        repeticoes: 15
+    }
+];
 
-const itens = document.querySelectorAll(".item");
+let rotina = [];
 
-const mensagemVazia = document.getElementById("mensagem-vazia");
+function mostrarExercicios(lista = exercicios) {
 
-botoesFiltro.forEach(botao => {
+    let catalogo = document.getElementById("listaCatalogo");
 
-    botao.addEventListener("click", function() {
+    catalogo.innerHTML = "";
 
-        botoesFiltro.forEach(btn => {
-            btn.classList.remove("ativo");
-        });
+    lista.forEach((exercicio, index) => {
 
-        this.classList.add("ativo");
+        catalogo.innerHTML += `
+            <div class="col-md-4 mb-3">
 
-        const categoria = this.getAttribute("data-categoria");
+                <div class="card p-3">
 
-        let encontrados = 0;
+                    <h5>${exercicio.nome}</h5>
 
-        // Percorre os títulos
-        itens.forEach(item => {
+                    <p>Grupo: ${exercicio.grupo}</p>
 
-            const categoriaItem = item.getAttribute("data-categoria");
+                    <p>
+                        ${exercicio.series} séries de
+                        ${exercicio.repeticoes} repetições
+                    </p>
 
-            if (categoria === "todos" || categoria === categoriaItem) {
+                    <button class="btn btn-primary"
+                    onclick="adicionarRotina(${exercicios.indexOf(exercicio)})">
+                        Adicionar à rotina
+                    </button>
 
-                item.style.display = "";
+                </div>
 
-                encontrados++;
-
-            } else {
-
-                item.style.display = "none";
-
-            }
-
-        });
-
-        mensagemVazia.hidden = encontrados > 0;
+            </div>
+        `;
 
     });
 
+}
+
+document.getElementById("filtro").addEventListener("change", function() {
+
+    let grupoSelecionado = this.value;
+
+    if (grupoSelecionado === "Todos") {
+
+        mostrarExercicios();
+
+    } else {
+
+        let filtrados = exercicios.filter(function(exercicio) {
+            return exercicio.grupo === grupoSelecionado;
+        });
+
+        mostrarExercicios(filtrados);
+
+    }
+
 });
 
+document.getElementById("formExercicio").addEventListener("submit", function(event) {
 
+    event.preventDefault();
 
+    let nome = document.getElementById("nome").value.trim();
+    let grupo = document.getElementById("grupo").value;
+    let series = Number(document.getElementById("series").value);
+    let repeticoes = Number(document.getElementById("repeticoes").value);
 
-const botoesDetalhes = document.querySelectorAll(".btn-detalhes");
+    if (nome === "" || grupo === "" ||
+        !Number.isInteger(series) || series <= 0 ||
+        !Number.isInteger(repeticoes) || repeticoes <= 0) {
 
-const modalElemento = document.getElementById("modalDetalhes");
+        mostrarMensagem("Preencha todos os campos corretamente.", "danger");
+        return;
 
-const modal = new bootstrap.Modal(modalElemento);
+    }
 
-const modalNome = document.getElementById("modalNome");
+    let novoExercicio = {
+        nome: nome,
+        grupo: grupo,
+        series: series,
+        repeticoes: repeticoes
+    };
 
-const modalDescricao = document.getElementById("modalDescricao");
+    exercicios.push(novoExercicio);
 
-botoesDetalhes.forEach(botao => {
+    mostrarExercicios();
+    atualizarResumo();
 
-    botao.addEventListener("click", function() {
+    this.reset();
 
-        const titulo = this.getAttribute("data-titulo");
+    mostrarMensagem("Exercício cadastrado com sucesso!", "success");
 
-        const descricao = this.getAttribute("data-descricao");
+});
 
-        modalNome.textContent = titulo;
+function adicionarRotina(index) {
 
-        modalDescricao.textContent = descricao;
+    rotina.push({
+        ...exercicios[index],
+        concluido: false
+    });
 
-        modal.show();
+    mostrarRotina();
+    atualizarResumo();
+
+    mostrarMensagem("Exercício adicionado à rotina!", "success");
+
+}
+
+function mostrarRotina() {
+
+    let lista = document.getElementById("listaRotina");
+
+    lista.innerHTML = "";
+
+    rotina.forEach((exercicio, index) => {
+
+        lista.innerHTML += `
+
+            <div class="col-md-4 mb-3">
+
+                <div class="card p-3">
+
+                    <h5>${exercicio.nome}</h5>
+
+                    <p>Grupo: ${exercicio.grupo}</p>
+
+                    <p>
+                        ${exercicio.series} séries de
+                        ${exercicio.repeticoes} repetições
+                    </p>
+
+                    <button class="btn btn-success mb-2"
+                    onclick="concluirExercicio(${index})"
+                    ${exercicio.concluido ? "disabled" : ""}>
+                        ${exercicio.concluido ? "Concluído" : "Concluir"}
+                    </button>
+
+                    <button class="btn btn-danger"
+                    onclick="removerExercicio(${index})">
+                        Remover
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
 
     });
 
-});
+}
 
+function concluirExercicio(index) {
 
-window.addEventListener("load", function() {
+    rotina[index].concluido = true;
 
-    console.log("CineVerse carregado com sucesso!");
+    mostrarRotina();
+    atualizarResumo();
 
-});
+    mostrarMensagem("Exercício concluído!", "success");
 
+}
+
+function removerExercicio(index) {
+
+    rotina.splice(index, 1);
+
+    mostrarRotina();
+    atualizarResumo();
+
+    mostrarMensagem("Exercício removido!", "warning");
+
+}
+
+function atualizarResumo() {
+
+    document.getElementById("totalExercicios").textContent =
+        exercicios.length;
+
+    document.getElementById("totalRotina").textContent =
+        rotina.length;
+
+    document.getElementById("totalConcluidos").textContent =
+        rotina.filter(exercicio => exercicio.concluido).length;
+
+}
+
+function mostrarMensagem(texto, tipo) {
+
+    let mensagem = document.getElementById("mensagem");
+
+    mensagem.textContent = texto;
+    mensagem.className = "mt-3 alert alert-" + tipo;
+
+}
+
+mostrarExercicios();
+mostrarRotina();
+atualizarResumo();
