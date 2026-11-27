@@ -1,3 +1,4 @@
+console.log("JavaScript funcionando!");
 
 let exercicios = [
     {
@@ -40,18 +41,21 @@ let exercicios = [
 
 let rotina = [];
 
+
 function mostrarExercicios(lista = exercicios) {
 
     let catalogo = document.getElementById("listaCatalogo");
 
     catalogo.innerHTML = "";
 
-    lista.forEach((exercicio, index) => {
+    lista.forEach((exercicio) => {
+
+        let index = exercicios.indexOf(exercicio);
 
         catalogo.innerHTML += `
             <div class="col-md-4 mb-3">
 
-                <div class="card p-3">
+                <div class="card p-3 h-100">
 
                     <h5>${exercicio.nome}</h5>
 
@@ -63,7 +67,7 @@ function mostrarExercicios(lista = exercicios) {
                     </p>
 
                     <button class="btn btn-primary"
-                    onclick="adicionarRotina(${exercicios.indexOf(exercicio)})">
+                    onclick="adicionarRotina(${index})">
                         Adicionar à rotina
                     </button>
 
@@ -87,7 +91,9 @@ document.getElementById("filtro").addEventListener("change", function() {
     } else {
 
         let filtrados = exercicios.filter(function(exercicio) {
+
             return exercicio.grupo === grupoSelecionado;
+
         });
 
         mostrarExercicios(filtrados);
@@ -101,45 +107,85 @@ document.getElementById("formExercicio").addEventListener("submit", function(eve
     event.preventDefault();
 
     let nome = document.getElementById("nome").value.trim();
+
     let grupo = document.getElementById("grupo").value;
+
     let series = Number(document.getElementById("series").value);
+
     let repeticoes = Number(document.getElementById("repeticoes").value);
 
-    if (nome === "" || grupo === "" ||
-        !Number.isInteger(series) || series <= 0 ||
-        !Number.isInteger(repeticoes) || repeticoes <= 0) {
+    if (
+        nome === "" ||
+        grupo === "" ||
+        !Number.isInteger(series) ||
+        series <= 0 ||
+        !Number.isInteger(repeticoes) ||
+        repeticoes <= 0
+    ) {
 
         mostrarMensagem("Preencha todos os campos corretamente.", "danger");
+
         return;
 
     }
 
+
+
     let novoExercicio = {
+
         nome: nome,
         grupo: grupo,
         series: series,
         repeticoes: repeticoes
+
     };
 
     exercicios.push(novoExercicio);
 
-    mostrarExercicios();
+    let grupoSelecionado = document.getElementById("filtro").value;
+
+    if (grupoSelecionado === "Todos") {
+
+        mostrarExercicios();
+
+    } else {
+
+        let filtrados = exercicios.filter(function(exercicio) {
+
+            return exercicio.grupo === grupoSelecionado;
+
+        });
+
+        mostrarExercicios(filtrados);
+
+    }
+
     atualizarResumo();
 
     this.reset();
+
 
     mostrarMensagem("Exercício cadastrado com sucesso!", "success");
 
 });
 
+
 function adicionarRotina(index) {
 
+    if (!exercicios[index]) {
+        return;
+    }
+
     rotina.push({
+
         ...exercicios[index],
+
         concluido: false
+
     });
 
     mostrarRotina();
+
     atualizarResumo();
 
     mostrarMensagem("Exercício adicionado à rotina!", "success");
@@ -158,7 +204,7 @@ function mostrarRotina() {
 
             <div class="col-md-4 mb-3">
 
-                <div class="card p-3">
+                <div class="card p-3 h-100">
 
                     <h5>${exercicio.nome}</h5>
 
@@ -172,12 +218,16 @@ function mostrarRotina() {
                     <button class="btn btn-success mb-2"
                     onclick="concluirExercicio(${index})"
                     ${exercicio.concluido ? "disabled" : ""}>
+
                         ${exercicio.concluido ? "Concluído" : "Concluir"}
+
                     </button>
 
                     <button class="btn btn-danger"
                     onclick="removerExercicio(${index})">
+
                         Remover
+
                     </button>
 
                 </div>
@@ -190,27 +240,40 @@ function mostrarRotina() {
 
 }
 
+
 function concluirExercicio(index) {
+
+    if (!rotina[index] || rotina[index].concluido) {
+        return;
+    }
 
     rotina[index].concluido = true;
 
     mostrarRotina();
+
     atualizarResumo();
 
     mostrarMensagem("Exercício concluído!", "success");
 
 }
 
+
 function removerExercicio(index) {
+
+    if (index < 0 || index >= rotina.length) {
+        return;
+    }
 
     rotina.splice(index, 1);
 
     mostrarRotina();
+
     atualizarResumo();
 
     mostrarMensagem("Exercício removido!", "warning");
 
 }
+
 
 function atualizarResumo() {
 
@@ -221,7 +284,11 @@ function atualizarResumo() {
         rotina.length;
 
     document.getElementById("totalConcluidos").textContent =
-        rotina.filter(exercicio => exercicio.concluido).length;
+        rotina.filter(function(exercicio) {
+
+            return exercicio.concluido;
+
+        }).length;
 
 }
 
@@ -230,10 +297,14 @@ function mostrarMensagem(texto, tipo) {
     let mensagem = document.getElementById("mensagem");
 
     mensagem.textContent = texto;
+
     mensagem.className = "mt-3 alert alert-" + tipo;
 
 }
 
 mostrarExercicios();
+
 mostrarRotina();
+
 atualizarResumo();
+
